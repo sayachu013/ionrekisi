@@ -125,6 +125,7 @@ button:hover { opacity: 0.9; }
 </div>
 </div>
 <script>
+// 指定された最新デプロイURLを使用
 const GAS_URL = "https://script.google.com/macros/s/AKfycbzlcIJ8oMUhv35yut28aC3qpX2LX6aOZQU0UPqJJFc506AHIk5kLOJ2T73FzkfbFNsKnA/exec";
 
 let students = [];
@@ -139,7 +140,6 @@ let selectedCategory = "";
 let selectedDifficulty = "";
 
 let currentContinuousCorrect = 0;
-
 let timerInterval = null;
 const LIMIT_TIME = 7.0; 
 let remainingTime = LIMIT_TIME;
@@ -160,13 +160,30 @@ const modeConfigs = [
   { category: "歴史年表（昭和・戦後～現代）", difficulty: "年号クイズ", label: "社会：昭和戦後～現代（年号・西暦当て）" }
 ];
 
+// ★【コア改修①】ブラウザ内蔵保存（localStorage）からデータを安全に読み出すロジック★
+function loadLocalProgress() {
+  const localData = localStorage.getItem("test_system_progress_v2");
+  if (localData) {
+    try {
+      const parsed = JSON.parse(localData);
+      // スプレッドシートから来たベースデータに、ローカルデータを安全にマージ
+      for (let k in parsed) {
+        liveProgress[k] = parsed[k];
+      }
+    } catch(e) { console.error("ローカルデータ読み込みエラー", e); }
+  }
+}
+
+// ★【コア改修②】データを随時ブラウザに不揮発保存するロジック★
+function saveLocalProgress(key, value) {
+  liveProgress[key] = value;
+  localStorage.setItem("test_system_progress_v2", JSON.stringify(liveProgress));
+}
+
 function formatMathText(text) {
 if (!text) return "";
 let str = String(text).trim();
-
-// ★改修：プログラム用の「->」がデータに入っていても、数式用の右矢印命令に自動置換して美しく描画★
 str = str.replace(/->/g, " \\rightarrow ").replace(/→/g, " \\rightarrow ");
-
 str = str.replace(/^(\$\$|\\\(|\\\[|\$)/, "").replace(/(\$\$|\\\)|\\\]|\$)$/, "").trim();
 str = str.replace(/\\\\div/g, " \\div ").replace(/\\div/g, " \\div ");
 str = str.replace(/\\\\times/g, " \\times ").replace(/\\times/g, " \\times ");
@@ -187,7 +204,6 @@ return part;
 return str;
 }
 
-// ★改修：正誤比較時、矢印記号の「->」と「→」のブレを完全無効化してピュアに判定★
 function cleanCompareText(str) {
 if (!str) return "";
 return String(str)
@@ -217,6 +233,9 @@ students = data.students || [];
 questions = data.questions || [];
 liveProgress = data.liveProgress || {};
 
+// 初期通信完了直後に、ブラウザに保存されていた直前のデータをロードして上書き合流させる
+loadLocalProgress();
+
 const select = document.getElementById("student-select");
 select.innerHTML = '<option value="">-- 生徒名を選択 --</option>';
 students.forEach(s => {
@@ -230,7 +249,7 @@ select.appendChild(opt);
 document.getElementById("loading").classList.add("hidden");
 document.getElementById("login-screen").classList.remove("hidden");
 } catch (e) {
-document.getElementById("loading").innerHTML = "<p style='color:red; font-weight:bold;'>データの同期に失敗しました。</p>";
+document.getElementById("loading").innerHTML = "<p style='color:red; font-weight:bold;'>データの同期に失敗しました。サーバーまたはネットワークを確認してください。</p>";
 }
 };
 
@@ -378,7 +397,10 @@ function handleTimeOut() {
   });
 
   currentContinuousCorrect = 0;
-  liveProgress[currentMenuKey] = 0;
+  
+  // ★重要：時間切れでリセットされた状態をブラウザメモリへ即座に永続バックアップ★
+  saveLocalProgress(currentMenuKey, 0);
+  
   currentModePool.unshift(currentQuestion);
 
   let formattedHint = formatMathText(currentQuestion.hint || "解説データは登録されていません。");
@@ -433,7 +455,8 @@ if (isCorrect) {
   currentContinuousCorrect++;
   
   if (!liveProgress[currentMenuKey] || liveProgress[currentMenuKey] < currentContinuousCorrect) {
-    liveProgress[currentMenuKey] = currentContinuousCorrect;
+    // ★重要：新記録更新時にブラウザへ不揮発保存★
+    saveLocalProgress(currentMenuKey, currentContinuousCorrect);
   }
 } else {
   selectedBtn.classList.add("selected-incorrect");
@@ -445,7 +468,10 @@ if (isCorrect) {
   });
   
   currentContinuousCorrect = 0;
-  liveProgress[currentMenuKey] = 0;
+  
+  // ★重要：誤答でリセットされた状態をブラウザへ不揮発保存★
+  saveLocalProgress(currentMenuKey, 0);
+  
   currentModePool.unshift(currentQuestion);
   
   let formattedHint = formatMathText(currentQuestion.hint || "解説データは登録されていません。");
@@ -464,7 +490,7 @@ if (isCorrect) {
 resArea.classList.remove("hidden");
 
 if (currentContinuousCorrect >= totalInMode) {
-  liveProgress[currentMenuKey] = "CLEARED";
+  saveLocalProgress(currentMenuKey, "CLEARED");
   setTimeout(() => {
     const config = modeConfigs.find(m => m.category === selectedCategory && m.difficulty === selectedDifficulty);
     document.getElementById("clear-message").innerHTML = `<strong>${config ? config.label : selectedCategory}</strong><br>全 ${totalInMode} 問連続正解を完璧に達成しました！<br>素晴らしい集中力と実力です。`;
@@ -523,7 +549,7 @@ document.getElementById("user-display").textContent = "";
 function resetStudentData() {
 if(confirm("この生徒の学習データをリセットして最初からやり直しますか？\n(※クリア状態や現在の進行データがすべてリセットされます)")) {
 modeConfigs.forEach(mode => {
-liveProgress[`${currentStudentId}__${mode.category}__${mode.difficulty}`] = 0;
+  saveLocalProgress(`${currentStudentId}__${mode.category}__${mode.difficulty}`, 0);
 });
 renderMenu();
 }
