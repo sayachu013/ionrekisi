@@ -125,7 +125,6 @@ button:hover { opacity: 0.9; }
 </div>
 </div>
 <script>
-// 指定された最新デプロイURLを使用
 const GAS_URL = "https://script.google.com/macros/s/AKfycbzlcIJ8oMUhv35yut28aC3qpX2LX6aOZQU0UPqJJFc506AHIk5kLOJ2T73FzkfbFNsKnA/exec";
 
 let students = [];
@@ -160,13 +159,11 @@ const modeConfigs = [
   { category: "歴史年表（昭和・戦後～現代）", difficulty: "年号クイズ", label: "社会：昭和戦後～現代（年号・西暦当て）" }
 ];
 
-// ★【コア改修①】ブラウザ内蔵保存（localStorage）からデータを安全に読み出すロジック★
 function loadLocalProgress() {
-  const localData = localStorage.getItem("test_system_progress_v2");
+  const localData = localStorage.getItem("test_system_progress_v4");
   if (localData) {
     try {
       const parsed = JSON.parse(localData);
-      // スプレッドシートから来たベースデータに、ローカルデータを安全にマージ
       for (let k in parsed) {
         liveProgress[k] = parsed[k];
       }
@@ -174,10 +171,12 @@ function loadLocalProgress() {
   }
 }
 
-// ★【コア改修②】データを随時ブラウザに不揮発保存するロジック★
 function saveLocalProgress(key, value) {
   liveProgress[key] = value;
-  localStorage.setItem("test_system_progress_v2", JSON.stringify(liveProgress));
+  localStorage.setItem("test_system_progress_v4", JSON.stringify(liveProgress));
+  
+  // ★重要：ローカル保存と同時に、即座にサーバー（スプレッドシート）側にも現在のカウント・クリア状態を強制同期保存する★
+  syncProgressToServer(key, value);
 }
 
 function formatMathText(text) {
@@ -233,7 +232,6 @@ students = data.students || [];
 questions = data.questions || [];
 liveProgress = data.liveProgress || {};
 
-// 初期通信完了直後に、ブラウザに保存されていた直前のデータをロードして上書き合流させる
 loadLocalProgress();
 
 const select = document.getElementById("student-select");
@@ -249,7 +247,7 @@ select.appendChild(opt);
 document.getElementById("loading").classList.add("hidden");
 document.getElementById("login-screen").classList.remove("hidden");
 } catch (e) {
-document.getElementById("loading").innerHTML = "<p style='color:red; font-weight:bold;'>データの同期に失敗しました。サーバーまたはネットワークを確認してください。</p>";
+document.getElementById("loading").innerHTML = "<p style='color:red; font-weight:bold;'>データの同期に失敗しました。</p>";
 }
 };
 
@@ -397,10 +395,7 @@ function handleTimeOut() {
   });
 
   currentContinuousCorrect = 0;
-  
-  // ★重要：時間切れでリセットされた状態をブラウザメモリへ即座に永続バックアップ★
-  saveLocalProgress(currentMenuKey, 0);
-  
+  saveLocalProgress(currentMenuKey, 0); 
   currentModePool.unshift(currentQuestion);
 
   let formattedHint = formatMathText(currentQuestion.hint || "解説データは登録されていません。");
@@ -454,8 +449,9 @@ if (isCorrect) {
   selectedBtn.classList.add("selected-correct");
   currentContinuousCorrect++;
   
-  if (!liveProgress[currentMenuKey] || liveProgress[currentMenuKey] < currentContinuousCorrect) {
-    // ★重要：新記録更新時にブラウザへ不揮発保存★
+  if (currentContinuousCorrect >= totalInMode) {
+    saveLocalProgress(currentMenuKey, "CLEARED"); 
+  } else if (!liveProgress[currentMenuKey] || liveProgress[currentMenuKey] < currentContinuousCorrect) {
     saveLocalProgress(currentMenuKey, currentContinuousCorrect);
   }
 } else {
@@ -468,10 +464,7 @@ if (isCorrect) {
   });
   
   currentContinuousCorrect = 0;
-  
-  // ★重要：誤答でリセットされた状態をブラウザへ不揮発保存★
-  saveLocalProgress(currentMenuKey, 0);
-  
+  saveLocalProgress(currentMenuKey, 0); 
   currentModePool.unshift(currentQuestion);
   
   let formattedHint = formatMathText(currentQuestion.hint || "解説データは登録されていません。");
@@ -490,7 +483,6 @@ if (isCorrect) {
 resArea.classList.remove("hidden");
 
 if (currentContinuousCorrect >= totalInMode) {
-  saveLocalProgress(currentMenuKey, "CLEARED");
   setTimeout(() => {
     const config = modeConfigs.find(m => m.category === selectedCategory && m.difficulty === selectedDifficulty);
     document.getElementById("clear-message").innerHTML = `<strong>${config ? config.label : selectedCategory}</strong><br>全 ${totalInMode} 問連続正解を完璧に達成しました！<br>素晴らしい集中力と実力です。`;
@@ -515,6 +507,20 @@ function logToSpreadsheet(isCorrect, userAnswer) {
       questionId: currentQuestion.id,
       isCorrect: isCorrect,
       userAnswer: userAnswer
+    })
+  });
+}
+
+// ★新設：別端末間で連勝数・クリア状況そのものをサーバーへ強制上書き保存・リアルタイム同期する通信ロジック★
+function syncProgressToServer(menuKey, progressValue) {
+  fetch(GAS_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action: "syncProgress",
+      studentId: menuKey, // キー（生徒ID__単元__難易度）をそのまま識別子として送信
+      progressValue: progressValue
     })
   });
 }
