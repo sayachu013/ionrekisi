@@ -1,130 +1,131 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>定期テスト完璧対策システム（理科・社会）</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
-<style>
-:root {
---primary-color: #3498db;
---secondary-color: #2ecc71;
---accent-color: #e74c3c;
---gold-color: #f1c40f;
---bg-color: #f4f6f9;
---text-color: #1e293b;
---border-color: #e2e8f0;
-}
-body {
-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
-background-color: var(--bg-color);
-color: var(--text-color);
-margin: 0;
-padding: 15px;
-}
-.container { max-width: 600px; margin: 15px auto; background: white; padding: 25px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
-h1 { font-size: 20px; border-bottom: 3px solid var(--primary-color); padding-bottom: 12px; text-align: center; margin-top: 0; font-weight: 700; color: #0f172a; }
-h2 { font-size: 16px; margin-top: 0; font-weight: 600; color: #334155; }
-.hidden { display: none !important; }
-select, button { width: 100%; padding: 14px; margin-top: 15px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 16px; box-sizing: border-box; font-weight: 600; }
-button { background-color: var(--primary-color); color: white; border: none; cursor: pointer; }
-button:hover { opacity: 0.9; }
-.btn-secondary { background-color: #64748b; }
-.btn-outline { background-color: transparent; color: var(--primary-color); border: 2px solid var(--primary-color); margin-top: 10px; padding: 10px; font-size: 14px; }
-#loading { text-align: center; padding: 40px 20px; font-size: 16px; color: #64748b; font-weight: bold; }
-.spinner { width: 40px; height: 40px; border: 4px solid rgba(0,0,0,0.1); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 15px; }
-.menu-btn { background-color: #ffffff; color: var(--text-color); border: 2px solid var(--border-color); text-align: left; padding: 16px; border-radius: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; box-sizing: border-box; width: 100%; margin-top: 0; }
-.menu-btn:hover { border-color: var(--primary-color); background-color: #f8fafc; }
-.menu-btn.cleared { border-color: var(--gold-color); background-color: #fffdf5; color: #854d0e; }
-.crown { color: var(--gold-color); font-size: 16px; font-weight: bold; }
-.progress-text { font-size: 12px; color: #64748b; font-weight: normal; margin-top: 2px; }
-.choices-container { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px; }
-.choice-btn { background-color: #ffffff; color: var(--text-color); border: 2px solid var(--border-color); text-align: left; padding: 16px; font-size: 18px; font-weight: 600; cursor: pointer; border-radius: 10px; margin-top: 0; width: 100%; box-sizing: border-box; }
-.choice-btn:hover { background-color: #f8fafc; border-color: var(--primary-color); }
-.choice-btn.selected-correct { background-color: #dcfce7 !important; border-color: #2ecc71 !important; color: #15803d !important; }
-.choice-btn.selected-incorrect { background-color: #fee2e2 !important; border-color: #e74c3c !important; color: #b91c1c !important; }
-.card { background: #f8fafc; border: 1px solid var(--border-color); padding: 22px; border-radius: 12px; margin-top: 15px; }
-.badge { background-color: #e0f2fe; color: #0369a1; padding: 6px 12px; font-size: 12px; border-radius: 6px; font-weight: 700; display: inline-block; }
-.difficulty-badge { float: right; font-size: 12px; background-color: #f1f5f9; color: #475569; padding: 6px 12px; border-radius: 6px; font-weight: 700; }
-.result { margin-top: 20px; padding: 15px; border-radius: 10px; font-weight: bold; text-align: center; font-size: 18px; }
-.correct { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
-.incorrect { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
-.hint-box { background-color: #fef9c3; color: #713f12; padding: 15px; border-radius: 10px; margin-top: 15px; font-size: 15px; border-left: 5px solid #eab308; display: block; word-break: break-all; }
-#header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-#user-display { font-size: 13px; color: #64748b; font-weight: 700; }
-.admin-student-card { background: #ffffff; border: 2px solid var(--border-color); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
-.admin-student-name { font-size: 16px; font-weight: bold; color: #0f172a; margin: 0 0 12px 0; border-left: 4px solid var(--primary-color); padding-left: 8px; }
-.admin-progress-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border-color); font-size: 13px; }
-.admin-progress-row:last-child { border-bottom: none; }
-.admin-progress-label { color: #475569; font-weight: 600; width: 60%; }
-.admin-progress-bar-container { width: 30%; background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; position: relative; }
-.admin-progress-bar-fill { height: 100%; background: var(--primary-color); border-radius: 4px; transition: width 0.3s ease; }
-.admin-progress-bar-fill.complete { background: var(--secondary-color); }
-.admin-student-card .admin-progress-row .admin-score-badge { width: 10%; text-align: right; font-weight: bold; font-size: 12px; color: #0f172a; }
-.admin-student-card .admin-progress-row .admin-score-badge.gold { color: #b45309; }
-.clear-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.85); display: flex; justify-content: center; align-items: center; z-index: 9999; }
-.clear-content { background: white; padding: 40px 30px; border-radius: 24px; text-align: center; max-width: 450px; width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,0.2); animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
-@keyframes popUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.clear-title { font-size: 28px; font-weight: 800; color: #b45309; margin-bottom: 10px; }
-.clear-subtitle { font-size: 16px; color: #475569; margin-bottom: 25px; line-height: 1.6; }
-.clear-icon { font-size: 64px; margin-bottom: 15px; display: inline-block; animation: bouncin 1s infinite alternate; }
-@keyframes bouncin { from { transform: translateY(0); } to { transform: translateY(-10px); } }
-.timer-container { width: 100%; background-color: #e2e8f0; height: 6px; border-radius: 3px; margin-top: 10px; overflow: hidden; }
-.timer-bar { width: 100%; height: 100%; background-color: var(--accent-color); transition: width 0.1s linear; }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>定期テスト完璧対策システム（理科・社会）</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      --primary-color: #3498db;
+      --secondary-color: #2ecc71;
+      --accent-color: #e74c3c;
+      --gold-color: #f1c40f;
+      --bg-color: #f4f6f9;
+      --text-color: #1e293b;
+      --border-color: #e2e8f0;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 15px;
+    }
+    .container { max-width: 600px; margin: 15px auto; background: white; padding: 25px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); }
+    h1 { font-size: 20px; border-bottom: 3px solid var(--primary-color); padding-bottom: 12px; text-align: center; margin-top: 0; font-weight: 700; color: #0f172a; }
+    h2 { font-size: 16px; margin-top: 0; font-weight: 600; color: #334155; }
+    .hidden { display: none !important; }
+    select, button { width: 100%; padding: 14px; margin-top: 15px; border-radius: 10px; border: 1px solid var(--border-color); font-size: 16px; box-sizing: border-box; font-weight: 600; }
+    button { background-color: var(--primary-color); color: white; border: none; cursor: pointer; }
+    button:hover { opacity: 0.9; }
+    .btn-secondary { background-color: #64748b; }
+    .btn-outline { background-color: transparent; color: var(--primary-color); border: 2px solid var(--primary-color); margin-top: 10px; padding: 10px; font-size: 14px; }
+    #loading { text-align: center; padding: 40px 20px; font-size: 16px; color: #64748b; font-weight: bold; }
+    .spinner { width: 40px; height: 40px; border: 4px solid rgba(0,0,0,0.1); border-top-color: var(--primary-color); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .menu-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 15px; }
+    .menu-btn { background-color: #ffffff; color: var(--text-color); border: 2px solid var(--border-color); text-align: left; padding: 16px; border-radius: 12px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 600; box-sizing: border-box; width: 100%; margin-top: 0; }
+    .menu-btn:hover { border-color: var(--primary-color); background-color: #f8fafc; }
+    .menu-btn.cleared { border-color: var(--gold-color); background-color: #fffdf5; color: #854d0e; }
+    .crown { color: var(--gold-color); font-size: 16px; font-weight: bold; }
+    .progress-text { font-size: 12px; color: #64748b; font-weight: normal; margin-top: 2px; }
+    .choices-container { display: grid; grid-template-columns: 1fr; gap: 12px; margin-top: 20px; }
+    .choice-btn { background-color: #ffffff; color: var(--text-color); border: 2px solid var(--border-color); text-align: left; padding: 16px; font-size: 18px; font-weight: 600; cursor: pointer; border-radius: 10px; margin-top: 0; width: 100%; box-sizing: border-box; }
+    .choice-btn:hover { background-color: #f8fafc; border-color: var(--primary-color); }
+    .choice-btn.selected-correct { background-color: #dcfce7 !important; border-color: #2ecc71 !important; color: #15803d !important; }
+    .choice-btn.selected-incorrect { background-color: #fee2e2 !important; border-color: #e74c3c !important; color: #b91c1c !important; }
+    .card { background: #f8fafc; border: 1px solid var(--border-color); padding: 22px; border-radius: 12px; margin-top: 15px; }
+    .badge { background-color: #e0f2fe; color: #0369a1; padding: 6px 12px; font-size: 12px; border-radius: 6px; font-weight: 700; display: inline-block; }
+    .difficulty-badge { float: right; font-size: 12px; background-color: #f1f5f9; color: #475569; padding: 6px 12px; border-radius: 6px; font-weight: 700; }
+    .result { margin-top: 20px; padding: 15px; border-radius: 10px; font-weight: bold; text-align: center; font-size: 18px; }
+    .correct { background-color: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
+    .incorrect { background-color: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+    .hint-box { background-color: #fef9c3; color: #713f12; padding: 15px; border-radius: 10px; margin-top: 15px; font-size: 15px; border-left: 5px solid #eab308; display: block; word-break: break-all; }
+    #header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    #user-display { font-size: 13px; color: #64748b; font-weight: 700; }
+    .admin-student-card { background: #ffffff; border: 2px solid var(--border-color); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 5px rgba(0,0,0,0.02); }
+    .admin-student-name { font-size: 16px; font-weight: bold; color: #0f172a; margin: 0 0 12px 0; border-left: 4px solid var(--primary-color); padding-left: 8px; }
+    .admin-progress-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px dashed var(--border-color); font-size: 13px; }
+    .admin-progress-row:last-child { border-bottom: none; }
+    .admin-progress-label { color: #475569; font-weight: 600; width: 60%; }
+    .admin-progress-bar-container { width: 30%; background: #e2e8f0; height: 8px; border-radius: 4px; overflow: hidden; position: relative; }
+    .admin-progress-bar-fill { height: 100%; background: var(--primary-color); border-radius: 4px; transition: width 0.3s ease; }
+    .admin-progress-bar-fill.complete { background: var(--secondary-color); }
+    .admin-student-card .admin-progress-row .admin-score-badge { width: 10%; text-align: right; font-weight: bold; font-size: 12px; color: #0f172a; }
+    .admin-student-card .admin-progress-row .admin-score-badge.gold { color: #b45309; }
+    .clear-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.85); display: flex; justify-content: center; align-items: center; z-index: 9999; }
+    .clear-content { background: white; padding: 40px 30px; border-radius: 24px; text-align: center; max-width: 450px; width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,0.2); animation: popUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    @keyframes popUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .clear-title { font-size: 28px; font-weight: 800; color: #b45309; margin-bottom: 10px; }
+    .clear-subtitle { font-size: 16px; color: #475569; margin-bottom: 25px; line-height: 1.6; }
+    .clear-icon { font-size: 64px; margin-bottom: 15px; display: inline-block; animation: bouncin 1s infinite alternate; }
+    @keyframes bouncin { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+    .timer-container { width: 100%; background-color: #e2e8f0; height: 6px; border-radius: 3px; margin-top: 10px; overflow: hidden; }
+    .timer-bar { width: 100%; height: 100%; background-color: var(--accent-color); transition: width 0.1s linear; }
+  </style>
 </head>
 <body>
-<div class="container">
-<div id="header-bar">
-<button class="btn-outline" style="width:auto; margin:0;" onclick="openAdmin()">講師用管理</button>
-<div id="user-display"></div>
-</div>
-<h1 id="main-title">中3 理科・社会 定期テスト完全対策</h1>
-<div id="loading"><div class="spinner"></div><p>Googleスプレッドシートからデータを同期中...</p></div>
+  <div class="container">
+    <div id="header-bar">
+      <button class="btn-outline" style="width:auto; margin:0;" onclick="openAdmin()">講師用管理</button>
+      <div id="user-display"></div>
+    </div>
+    <h1 id="main-title">中3 理科・社会 定期テスト完全対策</h1>
+    <div id="loading"><div class="spinner"></div><p>Googleスプレッドシートからデータを同期中...</p></div>
 
-<div id="login-screen" class="hidden">
-<p style="font-weight: bold; margin-bottom: 5px;">名簿から自分の名前を選んでください：</p>
-<select id="student-select"><option value="">-- 生徒名を選択 --</option></select>
-<button onclick="login()">メニューに進む</button>
-</div>
-<div id="menu-screen" class="hidden">
-<h2>挑戦する単元と難易度を選択してください</h2>
-<div class="menu-grid" id="menu-list"></div>
-<button class="btn-secondary" style="margin-top: 20px;" onclick="backToLogin()">生徒選択に戻る</button>
-<button class="btn-outline" style="color:var(--accent-color); border-color:var(--accent-color); margin-top:10px;" onclick="resetStudentData()">学習データをリセットする</button>
-</div>
-<div id="quiz-screen" class="hidden">
-<button class="btn-secondary" style="width:auto; padding: 8px 16px; margin: 0 0 10px 0; font-size:14px;" onclick="backToMenu()">◀ 単元メニューに戻る</button>
-<div class="card">
-<div><span class="badge" id="q-category"></span><span class="difficulty-badge" id="q-difficulty"></span></div>
-<div class="timer-container"><div id="timer-bar" class="timer-bar"></div></div>
-<div id="q-instruction" style="font-size: 15px; color: #475569; margin-top: 15px; font-weight: bold;"></div>
-<div id="q-text" style="font-size: 18px; margin: 25px 0; text-align: left; line-height: 1.7; font-weight: 500; min-height: 40px; background:#fff; padding:15px; border-radius:8px; border:1px solid var(--border-color); white-space: normal; word-break: break-all;"></div>
-<div class="choices-container" id="choices-area"></div>
-<div id="result-area" class="result hidden"></div>
-<div id="hint-area" class="hint-box hidden"></div>
-<button id="next-btn" style="background-color: var(--secondary-color);" class="hidden" onclick="generateNextQuestion()">次の問題に進む</button>
-</div>
-</div>
-<div id="admin-screen" class="hidden">
-<h2>講師用 進捗管理メニュー (リアルタイム)</h2>
-<button class="btn-secondary" style="width:auto; padding: 8px 16px; margin-bottom:15px;" onclick="closeAdmin()">◀ アプリに戻る</button>
-<div id="admin-content" style="max-height: 70vh; overflow-y: auto; padding-right: 5px;"></div>
-</div>
-</div>
-<div id="clear-modal-screen" class="clear-modal hidden">
-<div class="clear-content">
-<div class="clear-icon"> 🎉 </div>
-<div class="clear-title"> 👑 単元クリア！</div>
-<div id="clear-message" class="clear-subtitle"></div>
-<button style="background-color: var(--secondary-color); margin-top: 10px;" onclick="closeClearModal()">単元メニューに戻る</button>
-</div>
-</div>
+    <div id="login-screen" class="hidden">
+      <p style="font-weight: bold; margin-bottom: 5px;">名簿から自分の名前を選んでください：</p>
+      <select id="student-select"><option value="">-- 生徒名を選択 --</option></select>
+      <button onclick="login()">メニューに進む</button>
+    </div>
+    <div id="menu-screen" class="hidden">
+      <h2>挑戦する単元と難易度を選択してください</h2>
+      <div class="menu-grid" id="menu-list"></div>
+      <button class="btn-secondary" style="margin-top: 20px;" onclick="backToLogin()">生徒選択に戻る</button>
+      <button class="btn-outline" style="color:var(--accent-color); border-color:var(--accent-color); margin-top:10px;" onclick="resetStudentData()">学習データをリセットする</button>
+    </div>
+    <div id="quiz-screen" class="hidden">
+      <button class="btn-secondary" style="width:auto; padding: 8px 16px; margin: 0 0 10px 0; font-size:14px;" onclick="backToMenu()">◀ 単元メニューに戻る</button>
+      <div class="card">
+        <div><span class="badge" id="q-category"></span><span class="difficulty-badge" id="q-difficulty"></span></div>
+        <div class="timer-container"><div id="timer-bar" class="timer-bar"></div></div>
+        <div id="q-instruction" style="font-size: 15px; color: #475569; margin-top: 15px; font-weight: bold;"></div>
+        <div id="q-text" style="font-size: 18px; margin: 25px 0; text-align: left; line-height: 1.7; font-weight: 500; min-height: 40px; background:#fff; padding:15px; border-radius:8px; border:1px solid var(--border-color); white-space: normal; word-break: break-all;"></div>
+        <div class="choices-container" id="choices-area"></div>
+        <div id="result-area" class="result hidden"></div>
+        <div id="hint-area" class="hint-box hidden"></div>
+        <button id="next-btn" style="background-color: var(--secondary-color);" class="hidden" onclick="generateNextQuestion()">次の問題に進む</button>
+      </div>
+    </div>
+    <div id="admin-screen" class="hidden">
+      <h2>講師用 進捗管理メニュー (リアルタイム)</h2>
+      <button class="btn-secondary" style="width:auto; padding: 8px 16px; margin-bottom:15px;" onclick="closeAdmin()">◀ アプリに戻る</button>
+      <div id="admin-content" style="max-height: 70vh; overflow-y: auto; padding-right: 5px;"></div>
+    </div>
+  </div>
+  <div id="clear-modal-screen" class="clear-modal hidden">
+    <div class="clear-content">
+      <div class="clear-icon"> 🎉 </div>
+      <div class="clear-title"> 👑 単元クリア！</div>
+      <div id="clear-message" class="clear-subtitle"></div>
+      <button style="background-color: var(--secondary-color); margin-top: 10px;" onclick="closeClearModal()">単元メニューに戻る</button>
+    </div>
+  </div>
 <script>
+// 指定されたデプロイURLを使用
 const GAS_URL = "https://script.google.com/macros/s/AKfycbzlcIJ8oMUhv35yut28aC3qpX2LX6aOZQU0UPqJJFc506AHIk5kLOJ2T73FzkfbFNsKnA/exec";
 
 let students = [];
@@ -175,7 +176,7 @@ function saveLocalProgress(key, value) {
   liveProgress[key] = value;
   localStorage.setItem("test_system_progress_v4", JSON.stringify(liveProgress));
   
-  // ★重要：ローカル保存と同時に、即座にサーバー（スプレッドシート）側にも現在のカウント・クリア状態を強制同期保存する★
+  // ★重要：ローカル保存と同時に、即座にサーバー（スプレッドシート）側にも最新の数値を上書き強制同期送信する★
   syncProgressToServer(key, value);
 }
 
@@ -511,7 +512,7 @@ function logToSpreadsheet(isCorrect, userAnswer) {
   });
 }
 
-// ★新設：別端末間で連勝数・クリア状況そのものをサーバーへ強制上書き保存・リアルタイム同期する通信ロジック★
+// 別端末間で強制上書き同期させるためのフロント用ロジック
 function syncProgressToServer(menuKey, progressValue) {
   fetch(GAS_URL, {
     method: "POST",
@@ -519,7 +520,7 @@ function syncProgressToServer(menuKey, progressValue) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       action: "syncProgress",
-      studentId: menuKey, // キー（生徒ID__単元__難易度）をそのまま識別子として送信
+      studentId: menuKey, 
       progressValue: progressValue
     })
   });
@@ -533,13 +534,13 @@ showMenuScreen();
 function triggerMathRender() {
 try {
 renderMathInElement(document.body, {
-delimiters: [
-{left: "$$", right: "$$", display: true},
-{left: "\\(", right: "\\)", display: false},
-{left: "\\[", right: "\\]", display: true},
-{left: "$", right: "$", display: false}
-],
-throwOnError: false
+  delimiters: [
+    {left: "$$", right: "$$", display: true},
+    {left: "\\(", right: "\\)", display: false},
+    {left: "\\[", right: "\\]", display: true},
+    {left: "$", right: "$", display: false}
+  ],
+  throwOnError: false
 });
 } catch(e) { console.error("数式描画エラー:", e); }
 }
